@@ -8,7 +8,7 @@ import {
   useDraggable, useDroppable, rectIntersection,
   type CollisionDetection,
 } from '@dnd-kit/core'
-import { Project, Profile, HoldPeriod, StageWorkSession } from '@/lib/types'
+import { Project, Profile, HoldPeriod } from '@/lib/types'
 import { cn, formatDate } from '@/lib/utils'
 import { changeProjectStage } from '@/lib/actions/projects'
 import { StageChangeModal, needsTeleprompterPrompt } from '@/components/projects/StageChangeModal'
@@ -71,21 +71,18 @@ const boardCollisionDetection: CollisionDetection = args => {
 }
 
 function CardContent({
-  project, holidays, holdPeriods = [], stageWorkStartedAt = null, compact = false, channelDbName, users = [],
+  project, holidays, holdPeriods = [], compact = false, channelDbName, users = [],
 }: {
   project: Project
   holidays: string[]
   holdPeriods?: HoldPeriod[]
-  stageWorkStartedAt?: string | null
   compact?: boolean
   channelDbName?: string | null
   users?: Profile[]
 }) {
-  const t = getProjectTimeliness(project, holidays, holdPeriods, { stageWorkStartedAt })
+  const t = getProjectTimeliness(project, holidays, holdPeriods)
   const target = resolveTargetReleaseDate(project, holidays)
-  const delayClass = t.label === 'Not started'
-    ? 'text-zinc-500'
-    : getTimelinessTextClassV2(t.status)
+  const delayClass = getTimelinessTextClassV2(t.status)
   const showLanguage = isZerodhaChannelDbName(channelDbName ?? project.channel) && project.video_language
   const deliveredStage = finalStageForChannel(channelDbName ?? project.channel)
   const isDelivered = normalizeStage(project.current_stage) === FINAL_STAGE
@@ -215,13 +212,12 @@ function CardContent({
 }
 
 const KanbanCard = memo(function KanbanCard({
-  project, readOnly, holidays, holdPeriods = [], stageWorkStartedAt = null, channelDbName, users,
+  project, readOnly, holidays, holdPeriods = [], channelDbName, users,
 }: {
   project: Project
   readOnly?: boolean
   holidays: string[]
   holdPeriods?: HoldPeriod[]
-  stageWorkStartedAt?: string | null
   channelDbName?: string | null
   users: Profile[]
 }) {
@@ -250,7 +246,6 @@ const KanbanCard = memo(function KanbanCard({
           project={project}
           holidays={holidays}
           holdPeriods={holdPeriods}
-          stageWorkStartedAt={stageWorkStartedAt}
           channelDbName={channelDbName}
           users={users}
         />
@@ -285,7 +280,6 @@ const KanbanCard = memo(function KanbanCard({
             project={project}
             holidays={holidays}
             holdPeriods={holdPeriods}
-            stageWorkStartedAt={stageWorkStartedAt}
             channelDbName={channelDbName}
             users={users}
           />
@@ -296,14 +290,13 @@ const KanbanCard = memo(function KanbanCard({
 })
 
 function KanbanColumn({
-  stage, projects, readOnly, holidays, holdPeriodsByProjectId = {}, openStageWorkByProjectId = {}, index, isLast, hideHeader, channelDbName, users,
+  stage, projects, readOnly, holidays, holdPeriodsByProjectId = {}, index, isLast, hideHeader, channelDbName, users,
 }: {
   stage: string
   projects: Project[]
   readOnly?: boolean
   holidays: string[]
   holdPeriodsByProjectId?: Record<string, HoldPeriod[]>
-  openStageWorkByProjectId?: Record<string, StageWorkSession>
   index: number
   isLast: boolean
   hideHeader?: boolean
@@ -344,22 +337,17 @@ function KanbanColumn({
         {projects.length === 0 && (
           <p className="text-xs text-zinc-400 text-center py-10 font-medium pointer-events-none">Drop here</p>
         )}
-        {projects.map(p => {
-          const openWork = openStageWorkByProjectId[p.id]
-          const stageWorkStartedAt = openWork?.stage_name === p.current_stage ? openWork.started_at : null
-          return (
+        {projects.map(p => (
           <KanbanCard
             key={p.id}
             project={p}
             readOnly={readOnly}
             holidays={holidays}
             holdPeriods={holdPeriodsByProjectId[p.id] ?? []}
-            stageWorkStartedAt={stageWorkStartedAt}
             channelDbName={channelDbName}
             users={users}
           />
-          )
-        })}
+        ))}
       </div>
     </div>
   )
@@ -420,7 +408,6 @@ type Props = {
   stages: readonly string[]
   holidays?: string[]
   holdPeriodsByProjectId?: Record<string, HoldPeriod[]>
-  openStageWorkByProjectId?: Record<string, StageWorkSession>
   readOnly?: boolean
   externalView?: boolean
   viewerUserId?: string
@@ -467,7 +454,6 @@ export function KanbanBoard({
   stages,
   holidays = [],
   holdPeriodsByProjectId = {},
-  openStageWorkByProjectId = {},
   readOnly = false,
   externalView = false,
   viewerUserId,
@@ -699,7 +685,6 @@ export function KanbanBoard({
                   readOnly={readOnly}
                   holidays={holidays}
                   holdPeriodsByProjectId={holdPeriodsByProjectId}
-                  openStageWorkByProjectId={openStageWorkByProjectId}
                   hideHeader
                   channelDbName={channel?.dbName}
                   users={users}

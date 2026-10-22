@@ -15,8 +15,6 @@ import { redirect } from 'next/navigation'
 import { filterProjectsByMonth, resolveMonthFilter } from '@/lib/utils'
 import { parseCsvFilter, formatCsvFilter } from '@/lib/board-filters'
 import { isZerodhaChannelDbName, externalStagesForChannel, internalStagesForChannel, VIDEO_LANGUAGES } from '@/lib/zerodha-sla'
-import { isLaSocialChannelDbName } from '@/lib/la-social-sla'
-import { fetchOpenStageWorkForProjects } from '@/lib/data/la-social-stage-work'
 import {
   canSeeBoardAssigneeFilter,
   shouldFilterBoardForViewer,
@@ -104,12 +102,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Search
   }
 
   const visibleIds = filtered.map(p => p.id)
-  const [holdPeriodsByProjectId, openStageWorkByProjectId] = await Promise.all([
-    fetchHoldPeriodsForProjects(visibleIds),
-    isLaSocialChannelDbName(channelName)
-      ? fetchOpenStageWorkForProjects(visibleIds)
-      : Promise.resolve({}),
-  ])
+  const holdPeriodsByProjectId = await fetchHoldPeriodsForProjects(visibleIds)
 
   const canFilterByMember = superAdmin || canSeeBoardAssigneeFilter(role)
   const relevantMemberIds = boardRelevantMemberIds(monthScoped)
@@ -133,7 +126,6 @@ export default async function BoardPage({ searchParams }: { searchParams: Search
         users={users}
         holidays={holidays}
         holdPeriodsByProjectId={holdPeriodsByProjectId}
-        openStageWorkByProjectId={openStageWorkByProjectId}
         stages={internal ? internalStages : externalStages}
         readOnly={!canMoveBoardCards(role, channelName)}
         externalView={!internal}

@@ -2,10 +2,9 @@
 
 import {
   Project, Profile, StageHistory, Comment, HoldPeriod, RpCut,
-  ClientReviewSubmission, QcReviewSubmission, StageWorkSession,
+  ClientReviewSubmission, QcReviewSubmission,
 } from '@/lib/types'
-import { isLaSocialChannelDbName, LA_SOCIAL_RETRO } from '@/lib/la-social-sla'
-import { LaSocialStageWorkPanel } from '@/components/projects/LaSocialStageWorkPanel'
+import { isLaSocialChannelDbName } from '@/lib/la-social-sla'
 import { Button } from '@/components/ui/Button'
 import { AssigneeAvatar } from '@/components/ui/AssigneeAvatar'
 import { ProjectSectionsGrid, pendingContentCount, isProjectIntakeView } from '@/components/projects/ProjectSectionsGrid'
@@ -50,7 +49,6 @@ type Props = {
   graphicsDesigners: Profile[]
   history: StageHistory[]
   holdPeriods?: HoldPeriod[]
-  stageWorkSessions?: StageWorkSession[]
   comments: Comment[]
   rpCuts?: RpCut[]
   clientReviewSubmissions?: ClientReviewSubmission[]
@@ -66,7 +64,7 @@ export function ProjectDetailLayout({
   canEditLinks = false, canEditCopy = false, canEditIntakeMaterials = false,
   canViewRpCuts = false, canEditRpCuts = false,
   canSendReminder = false, canReviewRequest = false, canResubmitRequest = false, canDuplicateRequest = false,
-  holidays = [], users, graphicsDesigners, history, holdPeriods = [], stageWorkSessions = [], comments, rpCuts = [],
+  holidays = [], users, graphicsDesigners, history, holdPeriods = [], comments, rpCuts = [],
   clientReviewSubmissions = [], canSubmitClientReview = false,
   internalView = false, qcSubmissions = [], currentQcSubmission = null, canSubmitQcReview = false,
 }: Props) {
@@ -95,7 +93,6 @@ export function ProjectDetailLayout({
   }, [project.id])
 
   const isLaSocial = isLaSocialChannelDbName(project.channel)
-  const showStageWork = isLaSocial && internal && project.current_stage !== LA_SOCIAL_RETRO
   const intakeView = isProjectIntakeView(project)
   const pendingLinks = pendingContentCount(project, { checkLinks: canEditLinks, checkCopy: false, intakeView })
   const pendingCopy = pendingContentCount(project, { checkLinks: false, checkCopy: canEditCopy, intakeView })
@@ -231,15 +228,6 @@ export function ProjectDetailLayout({
           </p>
         )}
       </div>
-
-      {showStageWork && (
-        <LaSocialStageWorkPanel
-          projectId={project.id}
-          currentStage={project.current_stage}
-          sessions={stageWorkSessions}
-          canStart={canEdit}
-        />
-      )}
 
       {canReviewRequest && awaitingReview && (
         <RequestReviewBar projectId={project.id} resubmitted={resubmitted} />

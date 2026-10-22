@@ -302,11 +302,6 @@ export type TimelinessResult = {
   stageOverHours: number
 }
 
-export type TimelinessOptions = {
-  /** LA Social: when set, SLA elapsed time is measured from stage Start (not stage entry). */
-  stageWorkStartedAt?: string | null
-}
-
 export function getProjectTimeliness(
   project: {
     current_stage: string
@@ -326,7 +321,6 @@ export function getProjectTimeliness(
   },
   holidays: string[] = [],
   holdPeriods: HoldPeriod[] = [],
-  options: TimelinessOptions = {},
 ): TimelinessResult {
   const stage = resolvePipelineStage(project.current_stage, project.channel)
   const targetReleaseDate = resolveTargetReleaseDate(project, holidays)
@@ -381,27 +375,9 @@ export function getProjectTimeliness(
 
   const hoursMode = businessHoursModeForChannel(project.channel)
 
-  const laSocialWorkClock = isLaSocialChannelDbName(project.channel)
-  const stageClockStart = laSocialWorkClock
-    ? (options.stageWorkStartedAt ?? null)
-    : project.last_status_update_at
-
-  if (laSocialWorkClock && !stageClockStart) {
-    return {
-      ...base,
-      hoursInStage: 0,
-      stageOverHours: 0,
-      status: 'on_time',
-      borderClass: 'border-zinc-300/60',
-      textClass: 'text-zinc-500',
-      label: 'Not started',
-      showLabel: true,
-    }
-  }
-
-  const hoursInStage = stageClockStart
+  const hoursInStage = project.last_status_update_at
     ? businessHoursBetweenExcluding(
-        parseISO(stageClockStart),
+        parseISO(project.last_status_update_at),
         new Date(),
         holidays,
         exclude,

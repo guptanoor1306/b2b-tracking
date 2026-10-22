@@ -55,7 +55,6 @@ import { minReleaseDateFromRequest } from '@/lib/businessTime'
 import { CONTENT_TYPES } from '@/lib/constants'
 import { ZERODHA_FIRST_DRAFT_QC, normalizeZerodhaBoardStage, getZerodhaQcStageMoveError, getZerodhaQcReviewLinkError } from '@/lib/zerodha-sla'
 import { fetchProjectHoldPeriods } from '@/lib/data/stage-sla'
-import { endOpenStageWorkSessions } from '@/lib/actions/la-social-stage-work'
 
 async function getSessionEffectiveRole() {
   const profile = await getSessionProfile()
@@ -722,10 +721,6 @@ export async function changeProjectStage(
 
   const { error } = await supabase.from('projects').update(updates).eq('id', projectId)
   if (error) return { error: error.message }
-
-  if (isLaSocialChannelDbName(project.channel)) {
-    await endOpenStageWorkSessions(supabase, projectId, profile.id)
-  }
 
   const historyResult = await insertStageHistoryRecord({
     project_id: projectId,
