@@ -24,6 +24,8 @@ import {
 } from '@/lib/design/theme-v2'
 import { pipelineProgressPercentForChannel } from '@/lib/zerodha-sla'
 import { DuplicateRequestButton } from '@/components/projects/DuplicateRequestButton'
+import { AutomatedQcStageGate } from '@/components/projects/AutomatedQcModal'
+import { usesAutomatedQcChannel } from '@/lib/automated-qc'
 import { Pencil } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -57,6 +59,7 @@ type Props = {
   qcSubmissions?: QcReviewSubmission[]
   currentQcSubmission?: QcReviewSubmission | null
   canSubmitQcReview?: boolean
+  automatedQcScreenshotUrl?: string | null
 }
 
 export function ProjectDetailLayout({
@@ -67,6 +70,7 @@ export function ProjectDetailLayout({
   holidays = [], users, graphicsDesigners, history, holdPeriods = [], comments, rpCuts = [],
   clientReviewSubmissions = [], canSubmitClientReview = false,
   internalView = false, qcSubmissions = [], currentQcSubmission = null, canSubmitQcReview = false,
+  automatedQcScreenshotUrl = null,
 }: Props) {
   const currentAssignee = project.stage_assignee?.name ?? null
   const assigneeId = project.stage_assignee?.id
@@ -268,6 +272,16 @@ export function ProjectDetailLayout({
       />
 
       {!intakeView && pipelineSection}
+
+      {internal && usesAutomatedQcChannel(project.channel) && (
+        <AutomatedQcStageGate
+          projectId={project.id}
+          currentStage={project.current_stage}
+          screenshotPath={project.automated_qc_screenshot_path}
+          initialPreviewUrl={automatedQcScreenshotUrl}
+          internalView={internal}
+        />
+      )}
 
       {internal && (
         <ProjectEditModal

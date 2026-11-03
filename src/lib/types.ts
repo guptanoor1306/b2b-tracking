@@ -71,6 +71,7 @@ export type Project = {
   assigned_agency_id: string | null
   internal_owner_id: string | null
   assets_link: string | null
+  automated_qc_screenshot_path?: string | null
   script_link: string | null
   screen_captures_link: string | null
   audio_link: string | null

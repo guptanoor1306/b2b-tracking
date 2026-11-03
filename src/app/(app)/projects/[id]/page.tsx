@@ -33,6 +33,8 @@ import { fetchStageSlaConfig, fetchProjectHoldPeriods } from '@/lib/data/stage-s
 import { fetchProjectStageHistory } from '@/lib/data/stage-history'
 import { setStageSlaCache } from '@/lib/timelines'
 import { Comment } from '@/lib/types'
+import { usesAutomatedQcChannel } from '@/lib/automated-qc'
+import { getAutomatedQcScreenshotSignedUrl } from '@/lib/actions/automated-qc'
 
 type Params = Promise<{ id: string }>
 
@@ -80,6 +82,16 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
     ? project.current_stage
     : mapInternalToExternalStage(project.current_stage, project.channel)
 
+  let automatedQcScreenshotUrl: string | null = null
+  if (
+    pipelineInternal
+    && usesAutomatedQcChannel(project.channel)
+    && project.automated_qc_screenshot_path
+  ) {
+    const signed = await getAutomatedQcScreenshotSignedUrl(id)
+    automatedQcScreenshotUrl = signed.url ?? null
+  }
+
   return (
     <ProjectDetailLayout
       project={project}
@@ -107,6 +119,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
       qcSubmissions={qcSubmissions}
       currentQcSubmission={currentQcSubmission}
       canSubmitQcReview={canSubmitQcReviewFeedback(role, project, profile.id)}
+      automatedQcScreenshotUrl={automatedQcScreenshotUrl}
     />
   )
 }

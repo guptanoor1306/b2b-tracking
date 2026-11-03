@@ -160,6 +160,8 @@ export function liveStudiosChannels(): StudioChannel[] {
   return STUDIOS_CHANNELS.filter(c => c.live !== false)
 }
 
+export const VARSITY_CHANNEL_DB_NAME = 'Varsity'
+
 export const ACTIVE_CHANNEL_COOKIE = 'active_channel'
 
 /** Old slug before rename to Zerodha Backoffice */

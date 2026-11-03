@@ -39,6 +39,7 @@ import {
   suppressProductionMetrics,
   finalStageForChannel,
 } from '@/lib/zerodha-sla'
+import { getAutomatedQcStageMoveError } from '@/lib/automated-qc'
 import {
   getLaSocialStageMoveBlock,
   isLaSocialChannelDbName,
@@ -542,6 +543,19 @@ export function KanbanBoard({
     if (blockReadyToProduce && newStage === 'Ready to Produce') {
       setDragBlock({ message: 'Ready to Produce can only be marked by LearnApp.' })
       return
+    }
+
+    if (!externalView) {
+      const automatedError = getAutomatedQcStageMoveError(
+        project.current_stage,
+        newStage,
+        channel?.dbName ?? project.channel,
+        project.automated_qc_screenshot_path,
+      )
+      if (automatedError) {
+        setDragBlock({ message: automatedError })
+        return
+      }
     }
 
     if (usesExternalIntakeFlow(channel?.dbName ?? project.channel) && !externalView) {

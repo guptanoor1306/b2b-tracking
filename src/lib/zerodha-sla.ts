@@ -21,6 +21,7 @@ import {
   isLaSocialChannelDbName,
   finalStageForChannel,
 } from '@/lib/la-social-sla'
+import { AUTOMATED_QC_STAGE } from '@/lib/constants'
 
 export {
   usesExternalIntakeFlow,
@@ -222,6 +223,7 @@ export const STAGES_ZERODHA_INTERNAL = [
   'Storyboard',
   'Graphics & VD',
   'Animation & VD',
+  AUTOMATED_QC_STAGE,
   ZERODHA_FIRST_DRAFT_QC,
   ZERODHA_FIRST_DRAFT_REVIEW,
   ZERODHA_FIRST_DRAFT_REVIEW_DONE,
@@ -368,15 +370,16 @@ export const DEFAULT_ZERODHA_STAGE_SLA: Omit<StageSlaRow, 'id'>[] = [
   { stage_name: 'Storyboard', role_owner: 'Writer', duration_hours: 0, level_0_hours: 0, level_1_hours: 0, level_2_hours: 1.5, level_3_hours: 2, level_4_hours: 12, parallel_group: null, sort_order: 6 },
   { stage_name: 'Graphics & VD', role_owner: 'Designer', duration_hours: 0, level_0_hours: 0, level_1_hours: 24, level_2_hours: 48, level_3_hours: 72, level_4_hours: 96, parallel_group: 'vd_bundle', sort_order: 7 },
   { stage_name: 'Animation & VD', role_owner: 'Editor', duration_hours: 12, level_0_hours: 12, level_1_hours: 24, level_2_hours: 72, level_3_hours: 144, level_4_hours: 192, parallel_group: 'vd_bundle', sort_order: 8 },
-  { stage_name: ZERODHA_FIRST_DRAFT_QC, role_owner: 'Channel Super Admin', duration_hours: 12, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 9 },
-  { stage_name: ZERODHA_FIRST_DRAFT_REVIEW, role_owner: 'External Team', duration_hours: 24, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 10 },
-  { stage_name: ZERODHA_FIRST_DRAFT_REVIEW_DONE, role_owner: 'Internal', duration_hours: 12, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 11 },
-  { stage_name: ZERODHA_FIRST_REVIEW_CHANGES, role_owner: 'Editor', duration_hours: 24, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 12 },
-  { stage_name: ZERODHA_SECOND_DRAFT_REVIEW, role_owner: 'External Team', duration_hours: 24, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 13 },
-  { stage_name: ZERODHA_SECOND_DRAFT_REVIEW_DONE, role_owner: 'Internal', duration_hours: 12, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 14 },
-  { stage_name: 'Final Changes', role_owner: 'Editor', duration_hours: 24, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 15 },
-  { stage_name: 'Sound', role_owner: 'Sound Designer', duration_hours: 1.5, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 16 },
-  { stage_name: 'Final Delivery', role_owner: 'Internal', duration_hours: 0, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 17 },
+  { stage_name: AUTOMATED_QC_STAGE, role_owner: 'Internal', duration_hours: 12, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 9 },
+  { stage_name: ZERODHA_FIRST_DRAFT_QC, role_owner: 'Channel Super Admin', duration_hours: 12, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 10 },
+  { stage_name: ZERODHA_FIRST_DRAFT_REVIEW, role_owner: 'External Team', duration_hours: 24, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 11 },
+  { stage_name: ZERODHA_FIRST_DRAFT_REVIEW_DONE, role_owner: 'Internal', duration_hours: 12, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 12 },
+  { stage_name: ZERODHA_FIRST_REVIEW_CHANGES, role_owner: 'Editor', duration_hours: 24, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 13 },
+  { stage_name: ZERODHA_SECOND_DRAFT_REVIEW, role_owner: 'External Team', duration_hours: 24, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 14 },
+  { stage_name: ZERODHA_SECOND_DRAFT_REVIEW_DONE, role_owner: 'Internal', duration_hours: 12, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 15 },
+  { stage_name: 'Final Changes', role_owner: 'Editor', duration_hours: 24, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 16 },
+  { stage_name: 'Sound', role_owner: 'Sound Designer', duration_hours: 1.5, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 17 },
+  { stage_name: 'Final Delivery', role_owner: 'Internal', duration_hours: 0, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 18 },
 ]
 
 export {

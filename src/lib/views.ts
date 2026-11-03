@@ -59,6 +59,7 @@ export function resolveStageAssigneeId(
     case 'First Cut Changes':
     case '1st Review Changes':
     case 'Animation & VD':
+    case 'Automated QC':
     case 'Final Changes':
       return editor
     case 'Graphics & VD':

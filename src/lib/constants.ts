@@ -70,6 +70,8 @@ export const INTERNAL_ROLES = ['Channel Admin', 'Channel Team', 'Channel Super A
 export const EXTERNAL_ROLES = ['Agency', 'Zerodha Viewer', 'External Client Admin'] as const
 export const BOARD_FULL_ACCESS_ROLES = ['Channel Admin', 'Channel Super Admin', 'Channel Team', 'Super Admin'] as const
 
+export const AUTOMATED_QC_STAGE = 'Automated QC'
+
 export const STAGES_INTERNAL = [
   'Video received',
   'First Cut',
@@ -79,6 +81,7 @@ export const STAGES_INTERNAL = [
   'Storyboard',
   'Graphics & VD',
   'Animation & VD',
+  AUTOMATED_QC_STAGE,
   'Video/Thumbnail Review',
   'Final Changes',
   'Sound',
@@ -112,6 +115,7 @@ export const STAGE_ROLE_OWNER: Record<string, string> = {
   'Storyboard': 'Writer',
   'Graphics & VD': 'Designer',
   'Animation & VD': 'Editor',
+  'Automated QC': 'Internal',
   'Video/Thumbnail Review': 'External Team',
   'Final Changes': 'Editor',
   'Sound': 'Sound Designer',
@@ -157,6 +161,7 @@ export const STAGE_PIPELINE: Record<string, { owner: StageOwner; label: string }
   'Storyboard':                       { owner: 'internal', label: 'Storyboard in progress' },
   'Graphics & VD':                    { owner: 'internal', label: 'Graphics & visual direction' },
   'Animation & VD':                   { owner: 'internal', label: 'Animation & visual direction' },
+  'Automated QC':                     { owner: 'internal', label: 'Automated QC' },
   'Video/Thumbnail Review':           { owner: 'external', label: 'Video/thumbnail review' },
   'Final Changes':                    { owner: 'internal', label: 'Final changes' },
   'Sound':                            { owner: 'internal', label: 'Sound design' },

@@ -54,6 +54,7 @@ import { getActiveChannelSlug } from '@/lib/channel-context'
 import { minReleaseDateFromRequest } from '@/lib/businessTime'
 import { CONTENT_TYPES } from '@/lib/constants'
 import { ZERODHA_FIRST_DRAFT_QC, normalizeZerodhaBoardStage, getZerodhaQcStageMoveError, getZerodhaQcReviewLinkError } from '@/lib/zerodha-sla'
+import { getAutomatedQcStageMoveError } from '@/lib/automated-qc'
 import { fetchProjectHoldPeriods } from '@/lib/data/stage-sla'
 
 async function getSessionEffectiveRole() {
@@ -633,6 +634,14 @@ export async function changeProjectStage(
   if (isBlockedReadyToProduceMove(session.role, project.channel, newStage)) {
     return { error: 'Ready to Produce can only be marked by LearnApp.' }
   }
+
+  const automatedQcError = getAutomatedQcStageMoveError(
+    project.current_stage,
+    newStage,
+    project.channel,
+    project.automated_qc_screenshot_path,
+  )
+  if (automatedQcError) return { error: automatedQcError }
 
   if (usesExternalIntakeFlow(project.channel)) {
     const qcError = getZerodhaQcStageMoveError(project.current_stage, newStage, project.channel)

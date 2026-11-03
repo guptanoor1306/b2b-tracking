@@ -1,4 +1,4 @@
-import { STAGES_INTERNAL, STAGE_ROLE_OWNER, DUAL_ASSIGNEE_STAGES } from '@/lib/constants'
+import { STAGES_INTERNAL, STAGE_ROLE_OWNER, DUAL_ASSIGNEE_STAGES, AUTOMATED_QC_STAGE } from '@/lib/constants'
 import { isCashAndCopiumChannelDbName } from '@/lib/external-intake-flow'
 import { cashCopiumLevelKey } from '@/lib/cash-and-copium-sla'
 import { isLaSocialChannelDbName, laSocialLevelKey, LA_SOCIAL_TOPIC } from '@/lib/la-social-sla'
@@ -28,10 +28,11 @@ export const DEFAULT_STAGE_SLA: Omit<StageSlaRow, 'id'>[] = [
   { stage_name: 'Storyboard', role_owner: 'Writer', duration_hours: 24, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 6 },
   { stage_name: 'Graphics & VD', role_owner: 'Designer', duration_hours: 24, level_0_hours: null, level_1_hours: 24, level_2_hours: 24, level_3_hours: 60, level_4_hours: null, parallel_group: 'vd_bundle', sort_order: 7 },
   { stage_name: 'Animation & VD', role_owner: 'Editor', duration_hours: 84, level_0_hours: null, level_1_hours: 84, level_2_hours: 120, level_3_hours: 168, level_4_hours: null, parallel_group: 'vd_bundle', sort_order: 8 },
-  { stage_name: 'Video/Thumbnail Review', role_owner: 'External Team', duration_hours: 24, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 9 },
-  { stage_name: 'Final Changes', role_owner: 'Editor', duration_hours: 12, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 10 },
-  { stage_name: 'Sound', role_owner: 'Sound Designer', duration_hours: 24, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 11 },
-  { stage_name: 'Final Delivery', role_owner: 'Internal', duration_hours: 0, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 12 },
+  { stage_name: AUTOMATED_QC_STAGE, role_owner: 'Internal', duration_hours: 12, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 9 },
+  { stage_name: 'Video/Thumbnail Review', role_owner: 'External Team', duration_hours: 24, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 10 },
+  { stage_name: 'Final Changes', role_owner: 'Editor', duration_hours: 12, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 11 },
+  { stage_name: 'Sound', role_owner: 'Sound Designer', duration_hours: 24, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 12 },
+  { stage_name: 'Final Delivery', role_owner: 'Internal', duration_hours: 0, level_0_hours: null, level_1_hours: null, level_2_hours: null, level_3_hours: null, level_4_hours: null, parallel_group: null, sort_order: 13 },
 ]
 
 export type ProjectTeamContext = {
