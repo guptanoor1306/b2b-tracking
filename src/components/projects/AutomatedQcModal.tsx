@@ -10,6 +10,7 @@ import {
   removeAutomatedQcScreenshot,
 } from '@/lib/actions/automated-qc'
 import { AUTOMATED_QC_STAGE, isAutomatedQcComplete } from '@/lib/automated-qc'
+import { AUTOMATED_QC_MAX_BYTES } from '@/lib/automated-qc-storage'
 import { cn } from '@/lib/utils'
 
 type Props = {
@@ -44,6 +45,10 @@ export function AutomatedQcModal({
 
   const handleFile = async (file: File | null) => {
     if (!file) return
+    if (file.size > AUTOMATED_QC_MAX_BYTES) {
+      setError(`Image must be under ${Math.round(AUTOMATED_QC_MAX_BYTES / (1024 * 1024))} MB. Large Retina PNGs often fail on production — save as JPEG or resize first.`)
+      return
+    }
     setPending('upload')
     setError('')
     const formData = new FormData()

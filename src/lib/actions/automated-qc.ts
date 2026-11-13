@@ -12,7 +12,7 @@ import {
   AUTOMATED_QC_MAX_BYTES,
   automatedQcStoragePath,
   extForAutomatedQcMime,
-  isAllowedAutomatedQcMime,
+  resolveAutomatedQcMime,
 } from '@/lib/automated-qc-storage'
 
 async function assertInternalProjectAccess(projectId: string) {
@@ -58,14 +58,15 @@ export async function uploadAutomatedQcScreenshot(
   if (!(file instanceof File) || file.size === 0) {
     return { error: 'Choose an image to upload.' }
   }
-  if (!isAllowedAutomatedQcMime(file.type)) {
-    return { error: 'Use a JPEG, PNG, WebP, or GIF image.' }
+  const resolvedMime = resolveAutomatedQcMime(file)
+  if (!resolvedMime) {
+    return { error: 'Use a JPEG, PNG, WebP, or GIF image (HEIC/PDF not supported).' }
   }
   if (file.size > AUTOMATED_QC_MAX_BYTES) {
-    return { error: `Image must be under ${Math.round(AUTOMATED_QC_MAX_BYTES / (1024 * 1024))} MB.` }
+    return { error: `Image must be under ${Math.round(AUTOMATED_QC_MAX_BYTES / (1024 * 1024))} MB. Try a smaller screenshot or export as JPEG.` }
   }
 
-  const ext = extForAutomatedQcMime(file.type)
+  const ext = extForAutomatedQcMime(resolvedMime, file.name)
   const path = automatedQcStoragePath(projectId, ext)
   const buffer = Buffer.from(await file.arrayBuffer())
   const admin = createAdminClient()
@@ -76,7 +77,7 @@ export async function uploadAutomatedQcScreenshot(
 
   const { error: uploadError } = await admin.storage.from(AUTOMATED_QC_BUCKET).upload(path, buffer, {
     upsert: true,
-    contentType: file.type,
+    contentType: resolvedMime,
     cacheControl: '3600',
   })
   if (uploadError) return { error: uploadError.message }
@@ -131,5 +132,6 @@ export async function getAutomatedQcScreenshotSignedUrl(
   const admin = createAdminClient()
   const { data, error } = await admin.storage.from(AUTOMATED_QC_BUCKET).createSignedUrl(path, 3600)
   if (error) return { error: error.message }
+  if (!data?.signedUrl) return { error: 'Could not load screenshot from storage.' }
   return { url: data.signedUrl }
 }

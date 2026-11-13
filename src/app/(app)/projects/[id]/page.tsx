@@ -34,7 +34,7 @@ import { fetchProjectStageHistory } from '@/lib/data/stage-history'
 import { setStageSlaCache } from '@/lib/timelines'
 import { Comment } from '@/lib/types'
 import { usesAutomatedQcChannel } from '@/lib/automated-qc'
-import { getAutomatedQcScreenshotSignedUrl } from '@/lib/actions/automated-qc'
+import { fetchAutomatedQcScreenshotSignedUrl } from '@/lib/data/automated-qc-screenshot'
 
 type Params = Promise<{ id: string }>
 
@@ -88,8 +88,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
     && usesAutomatedQcChannel(project.channel)
     && project.automated_qc_screenshot_path
   ) {
-    const signed = await getAutomatedQcScreenshotSignedUrl(id)
-    automatedQcScreenshotUrl = signed.url ?? null
+    automatedQcScreenshotUrl = await fetchAutomatedQcScreenshotSignedUrl(id)
   }
 
   return (
