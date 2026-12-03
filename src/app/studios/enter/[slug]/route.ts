@@ -1,8 +1,6 @@
-import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getSessionProfile } from '@/lib/auth'
-import { ACTIVE_CHANNEL_COOKIE, getChannelBySlug } from '@/lib/channels'
-import { fetchUserChannelSlugs } from '@/lib/data/channel-access'
+import { commitChannelEnter } from '@/lib/actions/studios-channel'
 
 type Params = Promise<{ slug: string }>
 
@@ -12,18 +10,8 @@ export async function GET(_request: Request, { params }: { params: Params }) {
   const profile = await getSessionProfile()
   if (!profile) redirect('/login')
 
-  const channel = getChannelBySlug(slug)
-  if (!channel) redirect('/studios')
+  const result = await commitChannelEnter(slug)
+  if ('error' in result) redirect('/studios')
 
-  const allowed = await fetchUserChannelSlugs(profile)
-  if (!allowed.includes(slug)) redirect('/studios')
-
-  const jar = await cookies()
-  jar.set(ACTIVE_CHANNEL_COOKIE, slug, {
-    path: '/',
-    maxAge: 60 * 60 * 24 * 90,
-    sameSite: 'lax',
-  })
-
-  redirect('/dashboard')
+  redirect(result.redirectTo)
 }

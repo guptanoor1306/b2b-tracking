@@ -11,7 +11,7 @@ type Props = {
   className?: string
 }
 
-/** GET /studios/enter/[slug] sets cookie and redirects — faster than a server action round-trip. */
+/** Full navigation via enter route — one redirect with cookie (faster than action + client push). */
 export function EnterChannelButton({ slug, title, className }: Props) {
   const [pending, setPending] = useState(false)
 
@@ -36,7 +36,7 @@ export function EnterChannelButton({ slug, title, className }: Props) {
 type CardLinkProps = {
   slug: string
   pendingSlug: string | null
-  onEnter: (slug: string) => void
+  onEnter: (slug: string | null) => void
   className?: string
   children: ReactNode
 }

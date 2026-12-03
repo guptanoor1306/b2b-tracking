@@ -11,6 +11,7 @@ import {
 } from '@/lib/actions/automated-qc'
 import { AUTOMATED_QC_STAGE, isAutomatedQcComplete } from '@/lib/automated-qc'
 import { AUTOMATED_QC_MAX_BYTES } from '@/lib/automated-qc-storage'
+import { prepareAutomatedQcUpload } from '@/lib/client/resize-automated-qc-image'
 import { cn } from '@/lib/utils'
 
 type Props = {
@@ -45,15 +46,22 @@ export function AutomatedQcModal({
 
   const handleFile = async (file: File | null) => {
     if (!file) return
-    if (file.size > AUTOMATED_QC_MAX_BYTES) {
+    let uploadFile: File
+    try {
+      uploadFile = await prepareAutomatedQcUpload(file)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not prepare image.')
+      return
+    }
+    if (uploadFile.size > AUTOMATED_QC_MAX_BYTES) {
       setError(`Image must be under ${Math.round(AUTOMATED_QC_MAX_BYTES / (1024 * 1024))} MB. Large Retina PNGs often fail on production — save as JPEG or resize first.`)
       return
     }
     setPending('upload')
     setError('')
     const formData = new FormData()
-    formData.set('screenshot', file)
-    const localPreview = URL.createObjectURL(file)
+    formData.set('screenshot', uploadFile)
+    const localPreview = URL.createObjectURL(uploadFile)
     setPreviewUrl(localPreview)
     const result = await uploadAutomatedQcScreenshot(projectId, formData)
     setPending(null)

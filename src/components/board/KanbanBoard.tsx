@@ -72,7 +72,7 @@ const boardCollisionDetection: CollisionDetection = args => {
 }
 
 function CardContent({
-  project, holidays, holdPeriods = [], compact = false, channelDbName, users = [],
+  project, holidays, holdPeriods = [], compact = false, channelDbName, users = [], showCardAvatars = false,
 }: {
   project: Project
   holidays: string[]
@@ -80,6 +80,8 @@ function CardContent({
   compact?: boolean
   channelDbName?: string | null
   users?: Profile[]
+  /** When false, cards show initials only so the board can paint before storage image fetches. */
+  showCardAvatars?: boolean
 }) {
   const t = getProjectTimeliness(project, holidays, holdPeriods)
   const target = resolveTargetReleaseDate(project, holidays)
@@ -178,7 +180,7 @@ function CardContent({
                       key={a.id}
                       name={a.name}
                       id={a.id}
-                      avatarUrl={a.avatar_url}
+                      avatarUrl={showCardAvatars ? a.avatar_url : undefined}
                       size="sm"
                       theme="light"
                       className="ring-2 ring-white"
@@ -194,7 +196,7 @@ function CardContent({
                 <AssigneeAvatar
                   name={displayAssignee.name}
                   id={displayAssignee.id}
-                  avatarUrl={displayAssignee.avatar_url}
+                  avatarUrl={showCardAvatars ? displayAssignee.avatar_url : undefined}
                   size="sm"
                   theme="light"
                 />
@@ -213,7 +215,7 @@ function CardContent({
 }
 
 const KanbanCard = memo(function KanbanCard({
-  project, readOnly, holidays, holdPeriods = [], channelDbName, users,
+  project, readOnly, holidays, holdPeriods = [], channelDbName, users, showCardAvatars,
 }: {
   project: Project
   readOnly?: boolean
@@ -221,6 +223,7 @@ const KanbanCard = memo(function KanbanCard({
   holdPeriods?: HoldPeriod[]
   channelDbName?: string | null
   users: Profile[]
+  showCardAvatars?: boolean
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: project.id,
@@ -249,6 +252,7 @@ const KanbanCard = memo(function KanbanCard({
           holdPeriods={holdPeriods}
           channelDbName={channelDbName}
           users={users}
+          showCardAvatars={showCardAvatars}
         />
       </Link>
     )
@@ -283,6 +287,7 @@ const KanbanCard = memo(function KanbanCard({
             holdPeriods={holdPeriods}
             channelDbName={channelDbName}
             users={users}
+            showCardAvatars={showCardAvatars}
           />
         </Link>
       </div>
@@ -292,6 +297,7 @@ const KanbanCard = memo(function KanbanCard({
 
 function KanbanColumn({
   stage, projects, readOnly, holidays, holdPeriodsByProjectId = {}, index, isLast, hideHeader, channelDbName, users,
+  showCardAvatars,
 }: {
   stage: string
   projects: Project[]
@@ -303,6 +309,7 @@ function KanbanColumn({
   hideHeader?: boolean
   channelDbName?: string | null
   users: Profile[]
+  showCardAvatars?: boolean
 }) {
   const { setNodeRef, isOver } = useDroppable({
     id: stage,
@@ -347,6 +354,7 @@ function KanbanColumn({
             holdPeriods={holdPeriodsByProjectId[p.id] ?? []}
             channelDbName={channelDbName}
             users={users}
+            showCardAvatars={showCardAvatars}
           />
         ))}
       </div>
@@ -465,11 +473,23 @@ export function KanbanBoard({
   const [projects, setProjects] = useState(initialProjects)
   const [activeProject, setActiveProject] = useState<Project | null>(null)
   const [pending, setPending] = useState<{ project: Project; newStage: string } | null>(null)
+  const [showCardAvatars, setShowCardAvatars] = useState(false)
 
   const [dragBlock, setDragBlock] = useState<{ message: string; href?: string } | null>(null)
 
   useEffect(() => {
     setProjects(initialProjects)
+  }, [initialProjects])
+
+  useEffect(() => {
+    setShowCardAvatars(false)
+    const enable = () => setShowCardAvatars(true)
+    if (typeof requestIdleCallback !== 'undefined') {
+      const id = requestIdleCallback(enable, { timeout: 1500 })
+      return () => cancelIdleCallback(id)
+    }
+    const t = window.setTimeout(enable, 500)
+    return () => window.clearTimeout(t)
   }, [initialProjects])
 
   const sensors = useSensors(
@@ -702,6 +722,7 @@ export function KanbanBoard({
                   hideHeader
                   channelDbName={channel?.dbName}
                   users={users}
+                  showCardAvatars={showCardAvatars}
                 />
               ))}
             </div>
@@ -724,6 +745,7 @@ export function KanbanBoard({
                   compact
                   channelDbName={channel?.dbName}
                   users={users}
+                  showCardAvatars={showCardAvatars}
                 />
               </div>
             ) : null}

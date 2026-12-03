@@ -55,12 +55,18 @@ export function AssigneeAvatar({
     : 'ring-2 ring-violet-400 ring-offset-1 ring-offset-zinc-100')
 
   if (avatarUrl) {
+    const eager = size === 'lg'
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={avatarUrl}
         alt=""
         title={name}
+        width={size === 'lg' ? 64 : size === 'md' ? 32 : 24}
+        height={size === 'lg' ? 64 : size === 'md' ? 32 : 24}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchPriority={eager ? 'high' : 'low'}
         className={cn(
           'inline-block rounded-full border border-zinc-200 object-cover shrink-0 bg-zinc-100',
           dim,

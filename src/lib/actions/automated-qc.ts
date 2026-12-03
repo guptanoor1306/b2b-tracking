@@ -7,6 +7,7 @@ import { effectiveRoleForChannel, isInternalRole, isSuperAdmin } from '@/lib/vie
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { usesAutomatedQcChannel } from '@/lib/automated-qc'
+import { revalidateProjectsListCache } from '@/lib/revalidate-project-list'
 import {
   AUTOMATED_QC_BUCKET,
   AUTOMATED_QC_MAX_BYTES,
@@ -95,6 +96,7 @@ export async function uploadAutomatedQcScreenshot(
 
   revalidatePath(`/projects/${projectId}`)
   revalidatePath('/board')
+  revalidateProjectsListCache(gate.project.channel)
   return { path }
 }
 
@@ -117,6 +119,7 @@ export async function removeAutomatedQcScreenshot(projectId: string): Promise<{ 
 
   revalidatePath(`/projects/${projectId}`)
   revalidatePath('/board')
+  revalidateProjectsListCache(gate.project.channel)
   return {}
 }
 

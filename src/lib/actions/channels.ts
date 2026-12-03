@@ -10,27 +10,14 @@ import { fetchUserChannelSlugs, fetchChannelRole } from '@/lib/data/channel-acce
 import { isSuperAdmin, canManageChannelMembers } from '@/lib/views'
 import { ChannelMemberRole } from '@/lib/types'
 import { getActiveChannelSlug, resolvePostAuthDestination } from '@/lib/channel-context'
+import { commitChannelEnter } from '@/lib/actions/studios-channel'
 import { channelMembersCacheTag, CHANNEL_MEMBER_COUNTS_CACHE_TAG } from '@/lib/cache-tags'
 import { notifyChannelAccess } from '@/lib/email/notifications'
 
 export async function enterChannel(slug: string) {
-  const profile = await getSessionProfile()
-  if (!profile) redirect('/login')
-
-  const channel = getChannelBySlug(slug)
-  if (!channel) redirect('/studios')
-
-  const allowed = await fetchUserChannelSlugs(profile)
-  if (!allowed.includes(slug)) redirect('/studios')
-
-  const jar = await cookies()
-  jar.set(ACTIVE_CHANNEL_COOKIE, slug, {
-    path: '/',
-    maxAge: 60 * 60 * 24 * 90,
-    sameSite: 'lax',
-  })
-
-  redirect('/dashboard')
+  const result = await commitChannelEnter(slug)
+  if ('error' in result) redirect('/studios')
+  redirect(result.redirectTo)
 }
 
 export async function clearActiveChannel() {

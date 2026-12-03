@@ -65,7 +65,7 @@ function ChannelCard({
 }: {
   stat: ChannelStats
   pendingSlug: string | null
-  onEnter: (slug: string) => void
+  onEnter: (slug: string | null) => void
 }) {
   const ch = getChannelBySlug(stat.slug)
 

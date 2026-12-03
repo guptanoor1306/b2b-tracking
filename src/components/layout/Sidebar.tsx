@@ -101,11 +101,12 @@ export function Sidebar({ showChannelSwitcher = false }: { showChannelSwitcher?:
             : item.href
           const active = pathname === item.href || pathname.startsWith(item.href + '/')
           const pending = pendingHref === item.href
+          const prefetch = item.href === '/board' || item.href === '/dashboard'
           return (
             <Link
               key={item.href}
               href={href}
-              prefetch={false}
+              prefetch={prefetch}
               onClick={() => setPendingHref(item.href)}
               title={collapsed ? item.label : undefined}
               className={linkClass(item.href, active)}
