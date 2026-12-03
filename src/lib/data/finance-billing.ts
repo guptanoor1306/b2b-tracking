@@ -29,7 +29,7 @@ import {
   CC_REQUEST_RECEIVED,
 } from '@/lib/cash-and-copium-sla'
 import { isCashAndCopiumChannelDbName } from '@/lib/external-intake-flow'
-import { getChannelByDbName } from '@/lib/channels'
+import { getChannelByDbName, VARSITY_CHANNEL_DB_NAME } from '@/lib/channels'
 import { isProjectDelivered } from '@/lib/timelines'
 import { StageHistory } from '@/lib/types'
 import {
@@ -115,10 +115,17 @@ function buildBillingProjectPrepared(
   const prepared: BillingProjectPrepared[] = []
   for (const project of projects) {
     if (!isFinanceBillingChannel(project.channel)) continue
-    const pickDate =
-      resolvePickDate(project, historyByProject.get(project.id) ?? [])
-      ?? project.picked_up_date
-      ?? null
+    const history = historyByProject.get(project.id) ?? []
+    if (
+      project.channel === VARSITY_CHANNEL_DB_NAME
+      && !isPastBillingThreshold(project.channel, project.current_stage)
+    ) {
+      continue
+    }
+    let pickDate = resolvePickDate(project, history)
+    if (!pickDate && project.channel !== VARSITY_CHANNEL_DB_NAME) {
+      pickDate = project.picked_up_date
+    }
     if (!pickDate) continue
     prepared.push({
       project,

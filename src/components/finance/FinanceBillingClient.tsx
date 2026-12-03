@@ -407,6 +407,9 @@ function ChannelSection({
           rows={allRows}
           draftBilled={draftBilled}
           onSetBilled={onSetBilled}
+          onToggleAllBilled={checked => {
+            for (const row of allRows) onSetBilled(row.projectId, checked)
+          }}
           billingMonthLabel={billingMonthLabel}
         />
       )}
@@ -439,21 +442,40 @@ function UnifiedBillingTable({
   rows,
   draftBilled,
   onSetBilled,
+  onToggleAllBilled,
   billingMonthLabel,
 }: {
   rows: FinanceBillingRow[]
   draftBilled: Record<string, boolean>
   onSetBilled: (projectId: string, billed: boolean) => void
+  onToggleAllBilled: (checked: boolean) => void
   billingMonthLabel: string
 }) {
+  const allBilled = rows.length > 0 && rows.every(r => draftBilled[r.projectId])
+  const someBilled = rows.some(r => draftBilled[r.projectId])
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-[10px] text-zinc-500 uppercase border-b border-zinc-100 bg-white">
             <th className="px-4 py-3 text-left font-semibold min-w-[5rem]">
-              Billed
-              <span className="block normal-case font-normal text-zinc-400">{billingMonthLabel}</span>
+              <label className="inline-flex cursor-pointer items-center gap-2 normal-case">
+                <input
+                  type="checkbox"
+                  checked={allBilled}
+                  ref={el => {
+                    if (el) el.indeterminate = someBilled && !allBilled
+                  }}
+                  onChange={e => onToggleAllBilled(e.target.checked)}
+                  aria-label="Select all billed for this channel"
+                  className="h-4 w-4 rounded border-zinc-300 text-violet-600 focus:ring-violet-200"
+                />
+                <span>
+                  Billed
+                  <span className="block text-[10px] font-normal text-zinc-400">{billingMonthLabel}</span>
+                </span>
+              </label>
             </th>
             <th className="px-4 py-3 text-left font-semibold min-w-[11rem]">Video</th>
             <th className="px-3 py-3 text-left font-semibold w-20">List</th>
