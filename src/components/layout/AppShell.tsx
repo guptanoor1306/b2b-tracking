@@ -11,6 +11,7 @@ import { StudioChannel } from '@/lib/channels'
 import { ChannelMemberRole, Profile } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { ListQuerySync } from '@/components/navigation/ListQuerySync'
+import { ChannelScopedListRefresh } from '@/components/navigation/ChannelScopedListRefresh'
 
 function MainColumn({ children }: { children: ReactNode }) {
   const { collapsed } = useSidebar()
@@ -57,6 +58,7 @@ export function AppShell({
       <ServerProfileSync profile={serverProfile} />
       <SidebarProvider>
         <ListQuerySync />
+        <ChannelScopedListRefresh />
         <div className="min-h-screen min-w-0 bg-zinc-100">
           <Sidebar showChannelSwitcher={showChannelSwitcher} />
           <MainColumn>{children}</MainColumn>

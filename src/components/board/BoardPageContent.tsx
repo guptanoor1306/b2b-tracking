@@ -119,6 +119,7 @@ export async function BoardPageContent({ profile, month, searchParams: params }:
     : users.filter(u => relevantMemberIds.has(u.id))
 
   const boardKey = [
+    channelSlug ?? channelName,
     month,
     params.assignee ?? 'all',
     selectedIps.length ? formatCsvFilter(selectedIps) : 'all',
