@@ -7,11 +7,13 @@ import { UsersClient } from '@/components/users/UsersClient'
 import { HolidaysSettings } from '@/components/settings/HolidaysSettings'
 import { StageSlaSettings } from '@/components/settings/StageSlaSettings'
 import { cn } from '@/lib/utils'
-import { Users, CalendarDays, Timer } from 'lucide-react'
+import { Users, CalendarDays, Timer, Tag } from 'lucide-react'
+import { ChannelIpRow } from '@/lib/data/channel-ips'
+import { ChannelIpsSettings } from '@/components/settings/ChannelIpsSettings'
 import { StageSlaRow } from '@/lib/stage-sla'
 import { SettingsActivityLog } from '@/lib/types'
 
-type Tab = 'users' | 'holidays' | 'timelines'
+type Tab = 'users' | 'holidays' | 'timelines' | 'ips'
 
 type Props = {
   members: ChannelMember[]
@@ -24,6 +26,7 @@ type Props = {
   stageSla: StageSlaRow[]
   slaActivity: SettingsActivityLog[]
   channelDbName: string
+  channelIps: ChannelIpRow[]
 }
 
 const TABS: {
@@ -50,10 +53,16 @@ const TABS: {
     description: 'Stage SLA hours and change history',
     icon: Timer,
   },
+  {
+    id: 'ips',
+    label: 'IPs',
+    description: 'Intellectual properties for project forms and filters',
+    icon: Tag,
+  },
 ]
 
 export function SettingsClient({
-  members, channelSlug, channelName, holidays, currentUserId, canManageRoles, showSlaSettings = true, stageSla, slaActivity, channelDbName,
+  members, channelSlug, channelName, holidays, currentUserId, canManageRoles, showSlaSettings = true, stageSla, slaActivity, channelDbName, channelIps,
 }: Props) {
   const visibleTabs = showSlaSettings ? TABS : TABS.filter(t => t.id === 'users')
   const [tab, setTab] = useState<Tab>('users')
@@ -114,6 +123,9 @@ export function SettingsClient({
           {tab === 'holidays' && <HolidaysSettings holidays={holidays} />}
           {tab === 'timelines' && (
             <StageSlaSettings rows={stageSla} activity={slaActivity} channelDbName={channelDbName} />
+          )}
+          {tab === 'ips' && (
+            <ChannelIpsSettings channelSlug={channelSlug} channelName={channelName} ips={channelIps} />
           )}
         </div>
       </div>

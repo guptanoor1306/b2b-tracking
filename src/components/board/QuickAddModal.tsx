@@ -18,17 +18,15 @@ import {
   projectLevelOptions,
   VIDEO_LANGUAGES,
 } from '@/lib/zerodha-sla'
-import {
-  isLaSocialChannelDbName,
-  LA_SOCIAL_CONTENT_TYPES,
-  LA_SOCIAL_IPS,
-} from '@/lib/la-social-sla'
+import { isLaSocialChannelDbName, LA_SOCIAL_CONTENT_TYPES } from '@/lib/la-social-sla'
+import { IpSelect } from '@/components/projects/IpSelect'
 
 type Props = {
   open: boolean
   onClose: () => void
   users: Profile[]
   holidays?: string[]
+  channelIpOptions?: string[]
 }
 
 const emptyForm = () => ({
@@ -52,7 +50,7 @@ const emptyForm = () => ({
   drive_link: '',
 })
 
-export function QuickAddModal({ open, onClose, users, holidays = [] }: Props) {
+export function QuickAddModal({ open, onClose, users, holidays = [], channelIpOptions = [] }: Props) {
   const router = useRouter()
   const channel = useActiveChannel()
   const isZerodha = isZerodhaChannelSlug(channel?.slug) || isZerodhaChannelDbName(channel?.dbName)
@@ -66,15 +64,6 @@ export function QuickAddModal({ open, onClose, users, holidays = [] }: Props) {
     () => projectLevelOptions(channel?.dbName, form.video_language || null),
     [channel?.dbName, form.video_language],
   )
-
-  const ipOptions = useMemo(() => {
-    if (!isLaSocial) return []
-    const known = LA_SOCIAL_IPS.map(ip => ({ value: ip, label: ip }))
-    const custom = form.ip.trim() && !LA_SOCIAL_IPS.includes(form.ip.trim() as typeof LA_SOCIAL_IPS[number])
-      ? [{ value: form.ip.trim(), label: form.ip.trim() }]
-      : []
-    return [...known, ...custom, { value: '__custom__', label: 'Other (type below)' }]
-  }, [isLaSocial, form.ip])
 
   const set = (k: string, v: string) => setForm(f => {
     const next = { ...f, [k]: v }
@@ -108,7 +97,7 @@ export function QuickAddModal({ open, onClose, users, holidays = [] }: Props) {
       setError('Project name is required')
       return
     }
-    if (isLaSocial && !form.ip.trim()) {
+    if (channelIpOptions.length > 0 && !form.ip.trim()) {
       setError('IP is required')
       return
     }
@@ -167,26 +156,12 @@ export function QuickAddModal({ open, onClose, users, holidays = [] }: Props) {
       <div className="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
         {error && <p className="text-sm text-rose-600">{error}</p>}
         <Input label="Project name" value={form.title} onChange={e => set('title', e.target.value)} />
-        {isLaSocial ? (
-          <>
-            <Select
-              label="IP"
-              placeholder="Select IP"
-              options={ipOptions}
-              value={LA_SOCIAL_IPS.includes(form.ip as typeof LA_SOCIAL_IPS[number]) ? form.ip : (form.ip ? '__custom__' : '')}
-              onChange={e => {
-                const v = e.target.value
-                if (v === '__custom__') set('ip', form.ip || '')
-                else set('ip', v)
-              }}
-            />
-            {(!form.ip || !LA_SOCIAL_IPS.includes(form.ip as typeof LA_SOCIAL_IPS[number])) && (
-              <Input label="IP name" placeholder="e.g. PS" value={form.ip} onChange={e => set('ip', e.target.value)} />
-            )}
-          </>
-        ) : (
-          <Input label="IP" placeholder="Enter IP" value={form.ip} onChange={e => set('ip', e.target.value)} />
-        )}
+        <IpSelect
+          value={form.ip}
+          options={channelIpOptions}
+          onChange={v => set('ip', v)}
+          required={channelIpOptions.length > 0}
+        />
         <div className="grid grid-cols-2 gap-3">
           <Select label="Type" placeholder="Select type" options={typeOptions} value={form.content_type} onChange={e => set('content_type', e.target.value)} />
           {isZerodha ? (

@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { format, parse } from 'date-fns'
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
+import { RouteChangeOverlay } from '@/components/ui/RouteChangeOverlay'
 import { ALL_MONTHS, isAllMonths } from '@/lib/utils'
 import { cn } from '@/lib/utils'
 
@@ -27,6 +28,7 @@ function parseMonthValue(month: string): { year: number; monthIndex: number } | 
 export function MonthFilter({ month, variant = 'light' }: Props) {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const [isPending, startTransition] = useTransition()
   const rootRef = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const light = variant === 'light'
@@ -68,7 +70,10 @@ export function MonthFilter({ month, variant = 'light' }: Props) {
     if (isAllMonths(value)) params.set('month', ALL_MONTHS)
     else params.set('month', value)
     const qs = params.toString()
-    router.push(qs ? `${window.location.pathname}?${qs}` : window.location.pathname)
+    const href = qs ? `${window.location.pathname}?${qs}` : window.location.pathname
+    startTransition(() => {
+      router.push(href)
+    })
     setOpen(false)
   }
 
@@ -87,6 +92,7 @@ export function MonthFilter({ month, variant = 'light' }: Props) {
 
   return (
     <div ref={rootRef} className="relative">
+      <RouteChangeOverlay active={isPending} label="Updating dashboard…" />
       <button
         type="button"
         onClick={() => setOpen(prev => !prev)}
@@ -102,6 +108,7 @@ export function MonthFilter({ month, variant = 'light' }: Props) {
       >
         <CalendarDays size={16} className={cn('shrink-0', light ? 'text-violet-600' : 'text-indigo-400')} />
         <span>{triggerLabel}</span>
+        {isPending && <Loader2 size={16} className="shrink-0 animate-spin text-violet-600" aria-hidden />}
         <ChevronDown
           size={16}
           className={cn(

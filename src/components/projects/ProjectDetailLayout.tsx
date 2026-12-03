@@ -60,6 +60,7 @@ type Props = {
   currentQcSubmission?: QcReviewSubmission | null
   canSubmitQcReview?: boolean
   automatedQcScreenshotUrl?: string | null
+  channelIpOptions?: string[]
 }
 
 export function ProjectDetailLayout({
@@ -71,6 +72,7 @@ export function ProjectDetailLayout({
   clientReviewSubmissions = [], canSubmitClientReview = false,
   internalView = false, qcSubmissions = [], currentQcSubmission = null, canSubmitQcReview = false,
   automatedQcScreenshotUrl = null,
+  channelIpOptions = [],
 }: Props) {
   const currentAssignee = project.stage_assignee?.name ?? null
   const assigneeId = project.stage_assignee?.id
@@ -289,6 +291,7 @@ export function ProjectDetailLayout({
           onClose={() => setEditOpen(false)}
           project={project}
           users={users}
+          channelIpOptions={channelIpOptions}
         />
       )}
         </div>

@@ -33,6 +33,8 @@ import { fetchStageSlaConfig, fetchProjectHoldPeriods } from '@/lib/data/stage-s
 import { fetchProjectStageHistory } from '@/lib/data/stage-history'
 import { setStageSlaCache } from '@/lib/timelines'
 import { Comment } from '@/lib/types'
+import { getChannelByDbName } from '@/lib/channels'
+import { fetchChannelIpNames } from '@/lib/data/channel-ips'
 import { usesAutomatedQcChannel } from '@/lib/automated-qc'
 import { fetchAutomatedQcScreenshotSignedUrl } from '@/lib/data/automated-qc-screenshot'
 
@@ -82,6 +84,9 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
     ? project.current_stage
     : mapInternalToExternalStage(project.current_stage, project.channel)
 
+  const channelMeta = getChannelByDbName(project.channel)
+  const channelIpOptions = await fetchChannelIpNames(channelMeta?.slug ?? channelSlug)
+
   let automatedQcScreenshotUrl: string | null = null
   if (
     pipelineInternal
@@ -119,6 +124,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
       currentQcSubmission={currentQcSubmission}
       canSubmitQcReview={canSubmitQcReviewFeedback(role, project, profile.id)}
       automatedQcScreenshotUrl={automatedQcScreenshotUrl}
+      channelIpOptions={channelIpOptions}
     />
   )
 }

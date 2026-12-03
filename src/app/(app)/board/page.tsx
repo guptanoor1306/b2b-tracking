@@ -14,6 +14,8 @@ import { getActiveChannelRole, getActiveChannelDbName, getActiveChannelSlug } fr
 import { redirect } from 'next/navigation'
 import { filterProjectsByMonth, resolveMonthFilter } from '@/lib/utils'
 import { parseCsvFilter, formatCsvFilter } from '@/lib/board-filters'
+import { fetchChannelIpNames } from '@/lib/data/channel-ips'
+import { mergeIpFilterOptions } from '@/lib/channel-ips-shared'
 import { isZerodhaChannelDbName, externalStagesForChannel, internalStagesForChannel, VIDEO_LANGUAGES } from '@/lib/zerodha-sla'
 import {
   canSeeBoardAssigneeFilter,
@@ -51,7 +53,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Search
   const channelSlugPromise = getActiveChannelSlug()
   const projectsPromise = channelNamePromise.then(name => fetchProjects({ month }, name))
 
-  const [channelName, channelSlug, projects, users, holidays, stageSla, channelRole] = await Promise.all([
+  const [channelName, channelSlug, projects, users, holidays, stageSla, channelRole, configuredIps] = await Promise.all([
     channelNamePromise,
     channelSlugPromise,
     projectsPromise,
@@ -59,6 +61,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Search
     fetchHolidayDates(),
     channelNamePromise.then(name => fetchStageSlaConfig(name)),
     getActiveChannelRole(profile),
+    channelSlugPromise.then(slug => fetchChannelIpNames(slug)),
   ])
 
   setStageSlaCache(stageSla, channelName)
@@ -68,7 +71,10 @@ export default async function BoardPage({ searchParams }: { searchParams: Search
   const showCreateRequest = canCreateExternalRequest(role, channelName)
 
   const monthScoped = filterProjectsByMonth(projects, month)
-  const boardIps = [...new Set(monthScoped.map(p => p.ip).filter(ip => ip && ip !== '—'))].sort()
+  const boardIps = mergeIpFilterOptions(
+    configuredIps,
+    monthScoped.map(p => p.ip).filter((ip): ip is string => Boolean(ip)),
+  )
   const isZerodha = isZerodhaChannelDbName(channelName)
   const boardLanguages = isZerodha
     ? [...new Set(monthScoped.map(p => p.video_language).filter(Boolean))].sort() as string[]
@@ -144,7 +150,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Search
                 <MonthFilterSlot month={month} />
                 {showCreateRequest && <CreateRequestButton />}
                 {canChangeStages(role) && (
-                  <BoardHeaderActions users={users} holidays={holidays} />
+                  <BoardHeaderActions users={users} holidays={holidays} channelIpOptions={configuredIps} />
                 )}
               </div>
             </div>

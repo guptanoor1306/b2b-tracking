@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { addMonths, addWeeks, parseISO, subMonths, subWeeks } from 'date-fns'
@@ -14,6 +14,7 @@ import {
 } from '@/lib/finance-billing-shared'
 import { saveFinanceBillingMarksForChannel } from '@/lib/actions/finance-billing'
 import { PeriodToggle } from '@/components/ui/PeriodToggle'
+import { RouteChangeOverlay } from '@/components/ui/RouteChangeOverlay'
 import { formatDate } from '@/lib/utils'
 import { cn } from '@/lib/utils'
 import {
@@ -35,6 +36,7 @@ export function FinanceBillingClient({ report }: Props) {
   const [savingChannel, setSavingChannel] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saveSuccessChannel, setSaveSuccessChannel] = useState<string | null>(null)
+  const [isNavigating, startTransition] = useTransition()
 
   const serverBilledSnapshot = useMemo(() => {
     const snap: Record<string, boolean> = {}
@@ -65,7 +67,10 @@ export function FinanceBillingClient({ report }: Props) {
       if (value) params.set(key, value)
       else params.delete(key)
     }
-    router.push(`/studios/finance?${params.toString()}`)
+    const href = `/studios/finance?${params.toString()}`
+    startTransition(() => {
+      router.push(href)
+    })
   }
 
   const setPeriod = (period: 'week' | 'month') => {
@@ -133,6 +138,7 @@ export function FinanceBillingClient({ report }: Props) {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-6 py-10">
+      <RouteChangeOverlay active={isNavigating} label="Loading billing report…" />
       <div className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">

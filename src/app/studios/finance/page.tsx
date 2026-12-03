@@ -5,6 +5,7 @@ import { usesFinanceDashboard } from '@/lib/views'
 import { fetchFinanceBillingReport } from '@/lib/data/finance-billing'
 import { parseFinanceBillingAnchor } from '@/lib/finance-billing-shared'
 import { FinanceBillingClient } from '@/components/finance/FinanceBillingClient'
+import { DashboardLoadingSkeleton } from '@/components/dashboard/DashboardLoadingSkeleton'
 
 type SearchParams = Promise<Record<string, string | undefined>>
 
@@ -23,7 +24,7 @@ export default async function FinanceBillingPage({ searchParams }: { searchParam
   const report = await fetchFinanceBillingReport(period, anchor)
 
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<DashboardLoadingSkeleton />}>
       <FinanceBillingClient report={report} />
     </Suspense>
   )

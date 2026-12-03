@@ -3,6 +3,7 @@ import { requireChannelAdmin } from '@/lib/channel-context'
 import { fetchChannelMembers } from '@/lib/data/channel-access'
 import { fetchHolidays } from '@/lib/data/holidays'
 import { fetchStageSlaConfig, fetchSettingsActivityLogs } from '@/lib/data/stage-sla'
+import { ensureChannelIpDefaults, fetchChannelIpsFresh } from '@/lib/data/channel-ips'
 import { setStageSlaCache } from '@/lib/timelines'
 import { SettingsClient } from '@/components/settings/SettingsClient'
 import { isSuperAdmin, isExternalClientAdmin } from '@/lib/views'
@@ -22,6 +23,9 @@ export default async function SettingsPage() {
     fetchSettingsActivityLogs(channel.slug, channelScopedSla),
   ])
 
+  await ensureChannelIpDefaults(channel.slug)
+  const channelIps = await fetchChannelIpsFresh(channel.slug)
+
   setStageSlaCache(stageSla, channel.dbName)
 
   return (
@@ -36,6 +40,7 @@ export default async function SettingsPage() {
       stageSla={stageSla}
       slaActivity={slaActivity}
       channelDbName={channel.dbName}
+      channelIps={channelIps}
     />
   )
 }

@@ -20,16 +20,15 @@ import {
   projectLevelOptions,
   VIDEO_LANGUAGES,
 } from '@/lib/zerodha-sla'
-import {
-  isLaSocialChannelDbName,
-  LA_SOCIAL_CONTENT_TYPES,
-} from '@/lib/la-social-sla'
+import { isLaSocialChannelDbName, LA_SOCIAL_CONTENT_TYPES } from '@/lib/la-social-sla'
+import { IpSelect } from '@/components/projects/IpSelect'
 
 type Props = {
   open: boolean
   onClose: () => void
   project: Project
   users: Profile[]
+  channelIpOptions?: string[]
 }
 
 function buildForm(project: Project) {
@@ -53,7 +52,7 @@ function buildForm(project: Project) {
   }
 }
 
-export function ProjectEditModal({ open, onClose, project, users }: Props) {
+export function ProjectEditModal({ open, onClose, project, users, channelIpOptions = [] }: Props) {
   const router = useRouter()
   const channel = useActiveChannel()
   const isZerodha = isZerodhaChannelSlug(channel?.slug)
@@ -156,7 +155,12 @@ export function ProjectEditModal({ open, onClose, project, users }: Props) {
           <>
             <SlideOverSection title="Project">
               <Input label="Project name" value={form.title} onChange={e => set('title', e.target.value)} />
-              <Input label="IP" placeholder="Zero1, PS, or custom" value={form.ip} onChange={e => set('ip', e.target.value)} />
+              <IpSelect
+                value={form.ip}
+                options={channelIpOptions}
+                onChange={v => set('ip', v)}
+                allowEmpty
+              />
               <Select
                 label="Type"
                 placeholder="Select type"
@@ -257,11 +261,11 @@ export function ProjectEditModal({ open, onClose, project, users }: Props) {
             </SlideOverSection>
 
             <SlideOverSection title="Production setup">
-              <Input
-                label="IP"
-                placeholder="Enter IP"
+              <IpSelect
                 value={form.ip}
-                onChange={e => set('ip', e.target.value)}
+                options={channelIpOptions}
+                onChange={v => set('ip', v)}
+                allowEmpty
               />
               {!isCashCopium && (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
